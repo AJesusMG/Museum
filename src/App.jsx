@@ -51,6 +51,12 @@ export default function App() {
   const [escenaLista, setEscenaLista] = useState(false)
   const [minimo, setMinimo] = useState(false)
   useEffect(() => { const t = setTimeout(() => setMinimo(true), 1600); return () => clearTimeout(t) }, [])
+  // Red de seguridad iOS: un cambio mínimo de resolución una vez cargada la escena reinicia los buffers internos del cristal
+  useEffect(() => {
+    if (!escenaLista) return
+    const t = setTimeout(() => setDpr((d) => Math.max(1, +(d - 0.01).toFixed(2))), 600)
+    return () => clearTimeout(t)
+  }, [escenaLista])
   const cargado = !active && progress >= 100 && escenaLista && minimo // assets + primeros fotogramas + tiempo mínimo
 
   const onOri = useCallback((e) => {

@@ -72,7 +72,7 @@ export const DISPOSITIVOS = {
     camara: { fov: 30, elevacion: 6, mirarY: 0.66 },
     parallax: { yaw: 0.15, pitch: 0.08 },
     llenoAncho: 0.9, llenoAlto: 0.78,
-    dpr: [1, 1.75],
+    dpr: [1, 1.5],
     pista: 'Tap to open',
   },
   escritorio: {

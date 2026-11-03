@@ -180,7 +180,7 @@ export default function Scene({ tema, input, abierto, onToggle, fx, onListo }) {
     pintura.colorSpace = THREE.SRGBColorSpace
     pintura.anisotropy = aniso
     pintura.needsUpdate = true
-    if ('transmissionResolutionScale' in gl) gl.transmissionResolutionScale = movil ? 0.8 : 1
+    if ('transmissionResolutionScale' in gl) gl.transmissionResolutionScale = 1 // escala entera: con 0.8 el buffer de transmisión tenía tamaño fraccionario y en iOS salía negro
   }, [brush, pintura, gl, movil])
 
   const mBase = useMemo(() => crearBase(brush, tema), [brush, tema])
