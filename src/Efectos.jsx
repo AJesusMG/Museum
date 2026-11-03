@@ -123,7 +123,8 @@ export function LuzPantalla({ cfg }) {
         uniform vec3 uGC; uniform vec2 uGP; uniform float uGR, uGI, uAsp; varying vec2 vUv;
         void main() {
           vec2 d = (vUv - uGP) * vec2(uAsp, 1.0);
-          float g = exp(-pow(length(d) / uGR, 2.0) * 1.6);
+          float gq = length(d) / uGR;
+          float g = exp(-(gq * gq) * 1.6);
           gl_FragColor = vec4(uGC * g * uGI, 1.0);                                      // suma resplandor
         }`,
     })

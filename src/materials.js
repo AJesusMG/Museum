@@ -68,7 +68,7 @@ export function crearVidrio(brush, tema) {
         totalEmissiveRadiance += vec3(0.75, 0.5, 1.0) * edge * 1.6;
         float vis = 1.0 - smoothstep(0.0, 0.5, uReveal);
         // fresnel: el cristal refleja más en ángulos rasantes
-        float fr = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 4.5);
+        float fr = pow(clamp(1.0 - abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 4.5);
         totalEmissiveRadiance += vec3(0.62, 0.55, 0.95) * fr * 0.12 * vis;
         // aristas biseladas: el grosor del vidrio se ve como un borde claro
         vec3 hs = vec3(0.4, 0.425, 0.4);
@@ -79,7 +79,8 @@ export function crearVidrio(brush, tema) {
         totalEmissiveRadiance += mix(vec3(0.55, 0.9, 0.85), vec3(0.85, 0.7, 1.0), 0.5 + 0.5 * sin(vOP.y * 9.0 + vOP.x * 5.0)) * (arista * 0.9 + borde * 0.3) * vis;
         // destello diagonal que barre el cristal
         float sw = vOP.x * 0.8 + vOP.y * 0.55 - uSweep;
-        float streak = exp(-pow(sw / 0.07, 2.0)) * 0.9 + exp(-pow((sw - 0.2) / 0.025, 2.0)) * 0.6;
+        float s1 = sw / 0.07, s2 = (sw - 0.2) / 0.025;
+        float streak = exp(-(s1 * s1)) * 0.9 + exp(-(s2 * s2)) * 0.6;
         totalEmissiveRadiance += vec3(0.95, 0.92, 1.0) * streak * (0.25 + 0.75 * fr) * 0.4 * vis;`)
   }
   return m
@@ -116,7 +117,7 @@ export function crearLienzo(pintura) {
         vec4 sampledDiffuseColor = texture2D(map, uvp);
         diffuseColor *= sampledDiffuseColor;
         float shb = vMapUv.x * 0.7 + vMapUv.y * 0.5 - uSweep;
-        diffuseColor.rgb += uFx * vec3(1.0, 0.93, 0.85) * exp(-pow(shb / 0.09, 2.0)) * 0.12;`)
+        diffuseColor.rgb += uFx * vec3(1.0, 0.93, 0.85) * exp(-((shb / 0.09) * (shb / 0.09))) * 0.12;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * uGlow;`)
   }
