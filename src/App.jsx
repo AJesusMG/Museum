@@ -12,16 +12,25 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 export default function App() {
   const dispositivo = useMemo(elegirDispositivo, [])
   const [luz, setLuz] = useState(() => luzInicial(dispositivo))
-  const [velo, setVelo] = useState(false)
+  const snapRef = useRef(null)   // copia congelada de la imagen anterior para fundir entre iluminaciones
+  const estado3D = useRef(null)
   const tema = useMemo(() => construirTema(dispositivo, luz), [dispositivo, luz])
   const cambiarLuz = useCallback((id) => {
     if (id === luz) return
-    setVelo(true) // fundido rápido para ocultar el cambio de materiales
-    setTimeout(() => {
-      setLuz(id)
-      try { localStorage.setItem('vitrina-luz', id) } catch {}
-      setTimeout(() => setVelo(false), 80)
-    }, 230)
+    const st = estado3D.current, snap = snapRef.current
+    if (st && snap) {
+      // 1) congela el fotograma actual en un canvas 2D encima  2) cambia la luz debajo  3) funde la copia hasta desaparecer
+      st.gl.render(st.scene, st.camera)
+      const src = st.gl.domElement
+      snap.width = src.width; snap.height = src.height
+      snap.getContext('2d').drawImage(src, 0, 0)
+      snap.style.transition = 'none'; snap.style.opacity = '1'
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => {
+        snap.style.transition = 'opacity 1.3s cubic-bezier(.4,0,.2,1)'; snap.style.opacity = '0'
+      }, 150)))
+    }
+    setLuz(id)
+    try { localStorage.setItem('vitrina-luz', id) } catch {}
   }, [luz])
   const [abierto, setAbierto] = useState(() => new URLSearchParams(location.search).has('abierto'))
   const [dpr, setDpr] = useState(dispositivo.dpr[1])
@@ -39,7 +48,10 @@ export default function App() {
   const input = useRef({ x: 0, y: 0 })
   const ref = useRef({ b: null, g: null })
   const { progress, active } = useProgress()
-  const cargado = !active && progress >= 100
+  const [escenaLista, setEscenaLista] = useState(false)
+  const [minimo, setMinimo] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setMinimo(true), 1600); return () => clearTimeout(t) }, [])
+  const cargado = !active && progress >= 100 && escenaLista && minimo // assets + primeros fotogramas + tiempo mínimo
 
   const onOri = useCallback((e) => {
     if (e.gamma == null || e.beta == null) return
@@ -93,20 +105,21 @@ export default function App() {
   }, [giro, activarGiro])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: tema.fondo, '--ui': tema.colorUI, '--acento': tema.acento, '--velo': tema.fondo }}>
+    <div className="raiz" style={{ position: 'fixed', inset: 0, background: tema.fondo, '--ui': tema.colorUI, '--acento': tema.acento, '--velo': tema.fondo }}>
       <Canvas
         dpr={dpr}
         camera={{ fov: dispositivo.camara.fov, near: 0.05, far: 40, position: [0, 1, 4] }}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
-        onCreated={({ gl }) => { gl.toneMappingExposure = 1 }}
+        onCreated={(st) => { st.gl.toneMappingExposure = 1; estado3D.current = st }}
         onPointerMissed={() => abierto && setAbierto(false)}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} onFallback={() => setFx(false)} />
         <Suspense fallback={null}>
-          <Scene tema={tema} input={input} abierto={abierto} onToggle={alternar} fx={fx} />
+          <Scene tema={tema} input={input} abierto={abierto} onToggle={alternar} fx={fx} onListo={() => setEscenaLista(true)} />
         </Suspense>
       </Canvas>
 
+      <canvas ref={snapRef} className="snap" />
       <div className="ui">
         <div className={'pista' + (abierto || !cargado ? ' oculta' : '')}>{tema.pista}</div>
         <Titulo visible={abierto} texto={OBRA.titulo} fx={fx} />
@@ -125,8 +138,12 @@ export default function App() {
           <button className="btn giro" onClick={() => { setGiro('no'); activarGiro() }}>Enable motion</button>
         )}
       </div>
-      <div className={'velo' + (velo ? ' on' : '')} />
-      <div className={'carga' + (cargado ? ' fuera' : '')}>Loading</div>
+      <div className={'carga' + (cargado ? ' fuera' : '')}>
+        <div className="carga-in">
+          <span className="carga-t">Loading</span>
+          <i className="carga-l"><b style={{ transform: `scaleX(${Math.max(progress, 4) / 100})` }} /></i>
+        </div>
+      </div>
     </div>
   )
 }

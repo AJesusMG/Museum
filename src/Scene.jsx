@@ -164,7 +164,7 @@ function Petalos({ gltf, burst, tiempo, gust, vista, input, pool }) {
   ))
 }
 
-export default function Scene({ tema, input, abierto, onToggle, fx }) {
+export default function Scene({ tema, input, abierto, onToggle, fx, onListo }) {
   const { camera, size, scene, gl } = useThree()
   const gltf = useGLTF(URL_BASE + 'vitrina.glb')
   const movil = tema.id === 'movil'
@@ -240,12 +240,14 @@ export default function Scene({ tema, input, abierto, onToggle, fx }) {
 
   const focoCuadro = useMemo(() => new THREE.Object3D(), [])
   const fxv = useRef(fx ? 1 : 0)
+  const cuadros = useRef(0)
   const gust = useRef(0), vista = useRef({ hx: 0.9, d: 3.5, th: 0.54, my: 0.66 }), prevAb = useRef(abierto)
   const rig = useRef(), obra = useRef(), prog = useRef(abierto ? 1 : 0), burst = useRef(0), tiempo = useRef(0), cur = useRef({ x: 0, y: 0 })
   const cen = new THREE.Vector3(...LIENZO.centro)
 
   useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
+    if (cuadros.current < 6 && ++cuadros.current === 6) onListo?.()
     tiempo.current += dt
     // progreso de la apertura (lineal en el tiempo, con curvas por fase)
     const dur = abierto ? 2.2 : 1.4
@@ -303,7 +305,7 @@ export default function Scene({ tema, input, abierto, onToggle, fx }) {
 
   return (
     <>
-      <Environment key={tema.mood} resolution={256} frames={1}>
+      <Environment key={"env-" + tema.mood} resolution={256} frames={1}>
         <color attach="background" args={[tema.envFondo]} />
         {tema.formas.map((f, i) => (
           <Lightformer key={i} form="rect" color={f.color} intensity={f.intensidad} position={f.pos} scale={f.escala}
@@ -322,7 +324,7 @@ export default function Scene({ tema, input, abierto, onToggle, fx }) {
       <pointLight color={tema.interior.color} intensity={tema.interior.intensidad} distance={1.6} decay={2} position={[0.1, 0.78, 0.28]} />
       {tema.lateral && <pointLight color={tema.lateral.color} intensity={tema.lateral.intensidad} distance={2.2} decay={2} position={tema.lateral.pos} />}
 
-      <ContactShadows key={tema.mood} position={[0, 0.0005, 0]} opacity={tema.sombra.opacidad} scale={tema.sombra.escala}
+      <ContactShadows key={"sombra-" + tema.mood} position={[0, 0.0005, 0]} opacity={tema.sombra.opacidad} scale={tema.sombra.escala}
         blur={2.6} far={1.8} resolution={512} frames={1} color={tema.sombra.color} />
 
       {brillo && (
