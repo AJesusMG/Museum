@@ -90,10 +90,10 @@ export const DISPOSITIVOS = {
 export const LUCES = {
   // Estudio blanco, limpio
   day: {
-    id: 'day', etiqueta: 'Day', tono: 'neutral',
-    fondo: 'radial-gradient(100% 85% at 50% 38%, #ffffff 0%, #f6f5f8 52%, #e8e6ec 100%)',
-    fondoGL: { cx: 0.5, cy: 0.38, rx: 1.0, ry: 0.85, stops: [[0, '#ffffff'], [0.52, '#f6f5f8'], [1, '#e8e6ec']] },
+    id: 'day', etiqueta: 'Day', tono: 'neutral', acento: '#a98be0',
     colorUI: '#2a2733',
+    pantalla: { amb: [1, 1, 1], lit: [1, 1, 1], centro: [0.5, 0.5], radio: [0.6, 0.6], dir: [1, 0], dirMix: 0,
+      glow: { color: [1, 1, 1], pos: [0.5, 0.5], radio: 0.6, int: 0 } },
     paletaBase: PALETA_ATARDECER, mezclaPaleta: 0.4,
     exposicion: 1.0, envFondo: '#e2e2ec', envIntensidad: 1.0, envVidrio: 0.8,
     formas: [
@@ -112,15 +112,15 @@ export const LUCES = {
     lateral: null,
     sombra: { color: '#2b2438', opacidad: 0.45, escala: 4.5 },
     brillo: null,
-    ambiente: { vineta: 0.16, grano: 0.05, tinte: [0.62, 0.58, 0.72] },
+    ambiente: { vineta: 0.08, grano: 0.05, tinte: [0.62, 0.58, 0.72] },
     rayos: null,
   },
   // Atardecer: sol bajo naranja, contraluz magenta, cielo añil
   sunset: {
-    id: 'sunset', etiqueta: 'Sunset', tono: 'neutral',
-    fondo: 'linear-gradient(180deg, #2b2468 0%, #6e3a8c 34%, #d9627a 64%, #ffb070 100%)',
-    fondoGL: { lineal: true, stops: [[0, '#2b2468'], [0.34, '#6e3a8c'], [0.64, '#d9627a'], [1, '#ffb070']] },
-    colorUI: '#fff1e6',
+    id: 'sunset', etiqueta: 'Sunset', tono: 'neutral', acento: '#ff8a5a',
+    colorUI: '#2a1238',
+    pantalla: { amb: [0.5, 0.42, 0.74], lit: [1.0, 0.8, 0.58], centro: [0.5, 0.5], radio: [0.6, 0.6], dir: [-1, -0.25], dirMix: 0.9,
+      glow: { color: [1.0, 0.5, 0.2], pos: [0.0, 0.4], radio: 0.8, int: 0.5 } },
     paletaBase: PALETA_ATARDECER, mezclaPaleta: 0.55,
     exposicion: 1.0, envFondo: '#2a1d4a', envIntensidad: 1.0, envVidrio: 0.9,
     formas: [
@@ -137,15 +137,15 @@ export const LUCES = {
     lateral: { color: '#ff5f9a', intensidad: 1.2, pos: [0.9, 0.5, 0.3] },
     sombra: { color: '#3a1a3a', opacidad: 0.55, escala: 4.5 },
     brillo: { color: '#ff8040', opacidad: 0.4 },
-    ambiente: { vineta: 0.32, grano: 0.045, tinte: [0.1, 0.03, 0.14] },
+    ambiente: { vineta: 0.12, grano: 0.045, tinte: [0.1, 0.03, 0.14] },
     rayos: { color: [1.0, 0.62, 0.34], intensidad: 0.32, angulo: 0.5, dir: 1 },
   },
   // Noche: galería oscura con contraluces turquesa y violeta, luz de luna
   night: {
-    id: 'night', etiqueta: 'Night', tono: 'agx',
-    fondo: 'radial-gradient(120% 75% at 50% 36%, #2b2450 0%, #171230 42%, #0a0715 78%, #05030c 100%)',
-    fondoGL: { cx: 0.5, cy: 0.36, rx: 1.2, ry: 0.75, stops: [[0, '#2b2450'], [0.42, '#171230'], [0.78, '#0a0715'], [1, '#05030c']] },
-    colorUI: '#f1ecff',
+    id: 'night', etiqueta: 'Night', tono: 'neutral', acento: '#9fd0ff',
+    colorUI: '#e9eeff',
+    pantalla: { amb: [0.07, 0.09, 0.2], lit: [0.84, 0.91, 1.0], centro: [0.5, 0.52], radio: [0.55, 0.52], dir: [1, 0], dirMix: 0,
+      glow: { color: [0.35, 0.45, 0.9], pos: [0.5, 0.6], radio: 0.5, int: 0.18 } },
     paletaBase: PALETA_GALERIA, mezclaPaleta: 0.55,
     exposicion: 1.0, envFondo: '#06080f', envIntensidad: 1.0, envVidrio: 0.8,
     formas: [
@@ -164,12 +164,17 @@ export const LUCES = {
     lateral: { color: '#7fe9d6', intensidad: 1.2, pos: [0.9, 0.35, 0.3] },
     sombra: { color: '#000000', opacidad: 0.75, escala: 4.5 },
     brillo: { color: '#6a7cff', opacidad: 0.35 },
-    ambiente: { vineta: 0.5, grano: 0.045, tinte: [0.02, 0.01, 0.06] },
+    ambiente: { vineta: 0.15, grano: 0.045, tinte: [0.02, 0.01, 0.06] },
     rayos: { color: [0.55, 0.68, 1.0], intensidad: 0.28, angulo: -0.5, dir: -1 },
   },
 }
 export const ORDEN_LUCES = ['day', 'sunset', 'night']
 
+// Fondo único (una "pared" gris lila muy clara): lo que cambia entre iluminaciones es cómo la ilumina la luz
+export const FONDO = {
+  css: 'radial-gradient(100% 85% at 50% 40%, #f4f3f8 0%, #e9e7f0 55%, #d9d6e4 100%)',
+  gl: { cx: 0.5, cy: 0.4, rx: 1.0, ry: 0.85, stops: [[0, '#f4f3f8'], [0.55, '#e9e7f0'], [1, '#d9d6e4']] },
+}
 export const RAMPA = RAMPA_VIDRIO
 export function elegirDispositivo() {
   const q = new URLSearchParams(window.location.search).get('tema')
@@ -184,9 +189,9 @@ export function luzInicial(dispositivo) {
     const g = localStorage.getItem('vitrina-luz')
     if (LUCES[g]) return g
   } catch {}
-  return dispositivo.id === 'movil' ? 'night' : 'day'
+  return 'day'
 }
 // Une encuadre + iluminación en un solo objeto "tema" (lo que usan los componentes)
 export function construirTema(dispositivo, luz) {
-  return { ...dispositivo, ...LUCES[luz], luz, rampaVidrio: RAMPA_VIDRIO, mood: luz }
+  return { ...dispositivo, fondo: FONDO.css, fondoGL: FONDO.gl, ...LUCES[luz], luz, rampaVidrio: RAMPA_VIDRIO, mood: luz }
 }

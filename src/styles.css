@@ -44,3 +44,17 @@ canvas { display: block; touch-action: none; }
 .punto.night { background: #2b2450; box-shadow: 0 0 0 1px #8a7fd0 inset; }
 .velo { position: fixed; inset: 0; background: var(--velo); opacity: 0; pointer-events: none; transition: opacity .22s ease; }
 .velo.on { opacity: 1; }
+
+.titulo { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); text-align: center; pointer-events: none; }
+.letras { font-family: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif; font-style: italic; font-weight: 500;
+  font-size: clamp(38px, 6.4vw, 60px); letter-spacing: .05em; line-height: 1.05; color: var(--ui); text-shadow: 0 2px 24px color-mix(in srgb, var(--acento) 35%, transparent); }
+.letras span { display: inline-block; }
+.letras span.brilla { background: linear-gradient(105deg, var(--ui) 38%, var(--acento) 50%, var(--ui) 62%); background-size: 280% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: destello 5.5s ease-in-out infinite; }
+@keyframes destello { 0%, 30% { background-position: 120% 0 } 70%, 100% { background-position: -20% 0 } }
+.filete { display: block; width: 150px; height: 1px; margin: 12px auto 0; transform-origin: center;
+  background: linear-gradient(90deg, transparent, var(--acento), transparent); }
+
+@media (min-width: 760px) and (pointer: fine) {
+  .luces { left: auto; right: 24px; bottom: 24px; transform: none; }
+}

@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import Scene from './Scene.jsx'
+import Titulo from './Titulo.jsx'
 import { elegirDispositivo, luzInicial, construirTema, LUCES, ORDEN_LUCES, OBRA } from './config.js'
 
 const INVERTIR_GIRO = false // pon true si el movimiento del giroscopio se siente al revés
@@ -92,7 +93,7 @@ export default function App() {
   }, [giro, activarGiro])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: tema.fondo, '--ui': tema.colorUI, '--velo': tema.fondo }}>
+    <div style={{ position: 'fixed', inset: 0, background: tema.fondo, '--ui': tema.colorUI, '--acento': tema.acento, '--velo': tema.fondo }}>
       <Canvas
         dpr={dpr}
         camera={{ fov: dispositivo.camara.fov, near: 0.05, far: 40, position: [0, 1, 4] }}
@@ -108,9 +109,7 @@ export default function App() {
 
       <div className="ui">
         <div className={'pista' + (abierto || !cargado ? ' oculta' : '')}>{tema.pista}</div>
-        <div className={'cartela' + (abierto ? ' visible' : '')}>
-          <h1>{OBRA.titulo}</h1>
-        </div>
+        <Titulo visible={abierto} texto={OBRA.titulo} fx={fx} />
         <button className={'btn cerrar' + (abierto ? ' visible' : '')} onClick={() => setAbierto(false)} aria-label="Close">✕</button>
         <div className={'luces' + (abierto ? ' oculta' : '')} role="group" aria-label="Lighting">
           {ORDEN_LUCES.map((id) => (

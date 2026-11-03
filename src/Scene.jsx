@@ -5,7 +5,7 @@ import { useGLTF, useTexture, Environment, Lightformer, ContactShadows } from '@
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { URL_BASE, MED, MARCO, LIENZO, REPISA, PETALOS, OBJ, LILA } from './config.js'
 import { crearBase, crearVidrio, crearLienzo, texturaBrillo } from './materials.js'
-import { Rayos, Ambiente } from './Efectos.jsx'
+import { Rayos, Ambiente, LuzPantalla } from './Efectos.jsx'
 import escena from './data/escena.json'
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -206,7 +206,7 @@ export default function Scene({ tema, input, abierto, onToggle, fx }) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
     scene.background = t
     scene.backgroundIntensity = 1
-  }, [tema, scene])
+  }, [tema.fondoGL, scene])
   useMemo(() => { gl.toneMapping = tema.tono === 'neutral' ? THREE.NeutralToneMapping : THREE.AgXToneMapping }, [tema, gl])
   const brillo = useMemo(() => (tema.brillo ? texturaBrillo(tema.brillo.color) : null), [tema])
 
@@ -356,6 +356,7 @@ export default function Scene({ tema, input, abierto, onToggle, fx }) {
         {tema.rayos && <Rayos cfg={tema.rayos} visible={fx} tiempo={tiempo} />}
         <Petalos gltf={gltf} burst={burst} tiempo={tiempo} gust={gust} vista={vista} input={input} pool={movil ? 12 : 18} />
       </group>
+      <LuzPantalla cfg={tema.pantalla} />
       <Ambiente tema={tema} visible={fx} tiempo={tiempo} />
     </>
   )

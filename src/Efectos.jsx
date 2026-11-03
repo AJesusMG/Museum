@@ -87,3 +87,66 @@ export function Ambiente({ tema, visible, tiempo }) {
     </mesh>
   )
 }
+
+/* ───────────────────── SHADER DE LUZ (iluminación de pantalla) ─────────────────────
+   Dos planos que cubren la pantalla. Se dibujan DESPUÉS de la escena y, por tanto, la "iluminan"
+   por encima, igual que un gradado de luz:
+     · capa MULTIPLICADORA: oscurece/tiñe la imagen según una máscara de luz (un foco circular y/o
+       una luz que entra por un lado). Aquí nace la noche (foco frío, el resto oscuro) y el
+       atardecer (lado cálido, lado frío).
+     · capa ADITIVA: suma un resplandor (el sol rasante, el halo del foco).
+   Los valores se interpolan suavemente al cambiar de iluminación. */
+const mezcla = (a, b, k) => a + (b - a) * k
+export function LuzPantalla({ cfg }) {
+  const { size } = useThree()
+  const { mul, add, act } = useMemo(() => {
+    const comun = { transparent: true, depthTest: false, depthWrite: false }
+    const vs = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`
+    const mul = new THREE.ShaderMaterial({
+      ...comun, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor,
+      uniforms: { uAmb: { value: new THREE.Vector3() }, uLit: { value: new THREE.Vector3() }, uC: { value: new THREE.Vector2() }, uR: { value: new THREE.Vector2() }, uDir: { value: new THREE.Vector2(1, 0) }, uDirMix: { value: 0 } },
+      vertexShader: vs,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uAmb, uLit; uniform vec2 uC, uR, uDir; uniform float uDirMix; varying vec2 vUv;
+        void main() {
+          float rad = 1.0 - smoothstep(0.3, 1.0, length((vUv - uC) / uR));            // foco circular
+          float side = smoothstep(-0.45, 0.45, dot(vUv - 0.5, normalize(uDir)));        // luz que entra por un lado
+          float mask = mix(rad, side, uDirMix);
+          gl_FragColor = vec4(mix(uAmb, uLit, mask), 1.0);                              // multiplica la imagen
+        }`,
+    })
+    const add = new THREE.ShaderMaterial({
+      ...comun, blending: THREE.AdditiveBlending,
+      uniforms: { uGC: { value: new THREE.Vector3() }, uGP: { value: new THREE.Vector2() }, uGR: { value: 0.6 }, uGI: { value: 0 }, uAsp: { value: 1 } },
+      vertexShader: vs,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uGC; uniform vec2 uGP; uniform float uGR, uGI, uAsp; varying vec2 vUv;
+        void main() {
+          vec2 d = (vUv - uGP) * vec2(uAsp, 1.0);
+          float g = exp(-pow(length(d) / uGR, 2.0) * 1.6);
+          gl_FragColor = vec4(uGC * g * uGI, 1.0);                                      // suma resplandor
+        }`,
+    })
+    const act = { amb: [1, 1, 1], lit: [1, 1, 1], c: [0.5, 0.5], r: [0.6, 0.6], dir: [1, 0], dm: 0, gc: [0, 0, 0], gp: [0.5, 0.5], gr: 0.6, gi: 0, listo: false }
+    return { mul, add, act }
+  }, [])
+
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-Math.min(dt, 0.05) * 3.5)
+    const asp = size.width / size.height
+    const t = { amb: cfg.amb, lit: cfg.lit, c: cfg.centro, r: [Math.min(cfg.radio[0] / asp, 0.62), cfg.radio[1]], dir: cfg.dir, dm: cfg.dirMix, gc: cfg.glow.color, gp: cfg.glow.pos, gr: cfg.glow.radio, gi: cfg.glow.int }
+    const kk = act.listo ? k : 1; act.listo = true
+    for (const key of ['amb', 'lit', 'c', 'r', 'dir', 'gc', 'gp']) act[key] = act[key].map((v, i) => mezcla(v, t[key][i], kk))
+    act.dm = mezcla(act.dm, t.dm, kk); act.gr = mezcla(act.gr, t.gr, kk); act.gi = mezcla(act.gi, t.gi, kk)
+    const m = mul.uniforms, a = add.uniforms
+    m.uAmb.value.set(...act.amb); m.uLit.value.set(...act.lit); m.uC.value.set(...act.c); m.uR.value.set(...act.r); m.uDir.value.set(...act.dir); m.uDirMix.value = act.dm
+    a.uGC.value.set(...act.gc); a.uGP.value.set(...act.gp); a.uGR.value = act.gr; a.uGI.value = act.gi; a.uAsp.value = asp
+  })
+
+  return (
+    <>
+      <mesh frustumCulled={false} renderOrder={990} raycast={nada}><planeGeometry args={[2, 2]} /><primitive object={add} attach="material" /></mesh>
+      <mesh frustumCulled={false} renderOrder={991} raycast={nada}><planeGeometry args={[2, 2]} /><primitive object={mul} attach="material" /></mesh>
+    </>
+  )
+}
