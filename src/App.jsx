@@ -4,7 +4,8 @@ import { PerformanceMonitor, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import Scene from './Scene.jsx'
 import Titulo from './Titulo.jsx'
-import { elegirDispositivo, luzInicial, construirTema, LUCES, ORDEN_LUCES, OBRA } from './config.js'
+import { useMusica } from './musica.js'
+import { URL_BASE, elegirDispositivo, luzInicial, construirTema, LUCES, ORDEN_LUCES, OBRA } from './config.js'
 
 const INVERTIR_GIRO = false // pon true si el movimiento del giroscopio se siente al revés
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
@@ -57,6 +58,7 @@ export default function App() {
     const t = setTimeout(() => setDpr((d) => Math.max(1, +(d - 0.01).toFixed(2))), 600)
     return () => clearTimeout(t)
   }, [escenaLista])
+  const musica = useMusica(URL_BASE + 'audio/music.mp3', { abierto, listo: escenaLista })
   const cargado = !active && progress >= 100 && escenaLista && minimo // assets + primeros fotogramas + tiempo mínimo
 
   const onOri = useCallback((e) => {
@@ -137,9 +139,17 @@ export default function App() {
             </button>
           ))}
         </div>
-        <button className="btn fx" aria-pressed={fx} onClick={() => cambiarFx(!fx)}>
-          Effects · {fx ? 'on' : 'off'}
-        </button>
+        <div className="barra">
+          <button className="btn fx" aria-pressed={fx} onClick={() => cambiarFx(!fx)}>
+            Effects · {fx ? 'on' : 'off'}
+          </button>
+          {!musica.error && (
+            <button className="btn sonido" aria-pressed={musica.sonando} onClick={musica.alternar}>
+              <span className={'eq' + (musica.sonando ? ' on' : '')} aria-hidden="true"><i /><i /><i /></span>
+              Sound · {musica.sonando ? 'on' : 'off'}
+            </button>
+          )}
+        </div>
         {giro === 'pedir' && cargado && !abierto && (
           <button className="btn giro" onClick={() => { setGiro('no'); activarGiro() }}>Enable motion</button>
         )}
